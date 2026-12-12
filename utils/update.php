@@ -26,6 +26,7 @@ if (count($argv) != 2) {
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
     }
+    $mod = include 'mod.php';
     foreach ($scripts as $script => $url) {
         $type = explode('.', $script)[2];
         echo "Downloading challenge solver {$type} script from {$url}" . PHP_EOL;
@@ -33,6 +34,10 @@ if (count($argv) != 2) {
         $data = curl_exec($ch);
         $curl_info = curl_getinfo($ch);
         if (($curl_info['http_code'] ?? '') == 200) {
+            if (isset($mod[$script])) {
+                echo 'Appling modification...' . PHP_EOL;
+                $data = $mod[$script]($data);
+            }
             if (file_put_contents("{$js_dir}{$script}", $data) === false) {
                 echo "Failed to write \"{$script}\" file" . PHP_EOL;
             } else {
